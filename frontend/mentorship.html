@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentorship • SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">SkillSwap</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="skills.html">Skills</a>
+        <a href="analytics.html">Analytics</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h2>Mentorship</h2>
+      <div class="grid">
+        <div class="card form-card">
+          <h3>Request Mentorship</h3>
+          <form id="mentorForm">
+            <div class="form-row"><label>Alumni ID</label><input name="alumni_id" type="number" required></div>
+            <div class="form-row"><label>Topic</label><input name="topic" required></div>
+            <button class="btn primary" type="submit">Request</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Incoming Requests</h3>
+          <ul id="incomingList" class="list"></ul>
+        </div>
+        <div class="card">
+          <h3>Session History</h3>
+          <ul id="historyList" class="list"></ul>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="js/main.js"></script>
+  <script>
+    ensureAuth();
+    document.getElementById('mentorForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const res = await apiPost('/request-mentorship', payload);
+      if (res && res.message) alert(res.message);
+      loadMentorship();
+    });
+    async function loadMentorship() {
+      const sessions = await apiGet('/mentorship/sessions');
+      const incoming = (sessions || []).filter(s => s.status === 'pending');
+      const history = (sessions || []).filter(s => s.status !== 'pending');
+      document.getElementById('incomingList').innerHTML = incoming.map(s => `
+        <li>#${s.id} • ${s.topic}
+          <button class="btn small" onclick="updateStatus(${s.id}, 'accepted')">Accept</button>
+          <button class="btn small danger" onclick="updateStatus(${s.id}, 'rejected')">Reject</button>
+        </li>`).join('');
+      document.getElementById('historyList').innerHTML = history.map(s => `<li>#${s.id} • ${s.topic} • ${s.status}</li>`).join('');
+    }
+    async function updateStatus(id, status) {
+      const res = await apiPost('/mentorship/update', { id, status });
+      if (res && res.message) alert(res.message);
+      loadMentorship();
+    }
+    loadMentorship();
+  </script>
+</body>
+</html>

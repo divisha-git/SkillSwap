@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard • SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">SkillSwap</div>
+      <nav>
+        <a href="skills.html">Skills</a>
+        <a href="mentorship.html">Mentorship</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h2>Dashboard</h2>
+      <section class="cards">
+        <div class="card" id="profileCard">
+          <h3>Profile</h3>
+          <div id="profileInfo"></div>
+        </div>
+        <div class="card">
+          <h3>Recommended Matches</h3>
+          <ul id="matchList" class="list"></ul>
+        </div>
+        <div class="card">
+          <h3>SkillSwap Requests</h3>
+          <ul id="skillswapList" class="list"></ul>
+        </div>
+        <div class="card">
+          <h3>Mentorship Requests</h3>
+          <ul id="mentorshipList" class="list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="js/main.js"></script>
+  <script>
+    ensureAuth();
+    document.getElementById('logoutBtn').onclick = () => { logout(); };
+    loadDashboard();
+    async function loadDashboard() {
+      const tokenData = parseToken();
+      document.getElementById('profileInfo').innerHTML = `
+        <div class="table">
+          <div class="row"><div>ID</div><div>${tokenData.sub}</div></div>
+          <div class="row"><div>Role</div><div>${tokenData.role}</div></div>
+          <div class="row"><div>Email</div><div>${tokenData.email}</div></div>
+        </div>`;
+      const matches = await apiGet('/get-matches');
+      document.getElementById('matchList').innerHTML = (matches || []).map(m => `<li>Alumni #${m.alumni_id} • ${m.compatibility}%</li>`).join('');
+      const swaps = await apiGet('/skillswap/requests');
+      document.getElementById('skillswapList').innerHTML = (swaps || []).map(r => `<li>${r.skill} • ${r.status}</li>`).join('');
+      const mentorships = await apiGet('/mentorship/sessions');
+      document.getElementById('mentorshipList').innerHTML = (mentorships || []).map(s => `<li>${s.topic} • ${s.status}</li>`).join('');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills • SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">SkillSwap</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="mentorship.html">Mentorship</a>
+        <a href="analytics.html">Analytics</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <h2>Skill Marketplace</h2>
+      <div class="grid">
+        <div class="card form-card">
+          <h3>Add Skill</h3>
+          <form id="skillForm">
+            <div class="form-row"><label>Skill Name</label><input name="skill_name" required></div>
+            <div class="form-row">
+              <label>Type</label>
+              <select name="type" required>
+                <option value="offered">Offered</option>
+                <option value="wanted">Wanted</option>
+              </select>
+            </div>
+            <button class="btn primary" type="submit">Add</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Browse Users</h3>
+          <ul id="browseList" class="list"></ul>
+        </div>
+        <div class="card">
+          <h3>Send SkillSwap Request</h3>
+          <form id="swapForm">
+            <div class="form-row"><label>Receiver ID</label><input name="receiver_id" type="number" required></div>
+            <div class="form-row"><label>Skill</label><input name="skill" required></div>
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="js/main.js"></script>
+  <script>
+    ensureAuth();
+    document.getElementById('skillForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const res = await apiPost('/add-skill', payload);
+      if (res && res.message) alert(res.message);
+      loadUsers();
+    });
+    document.getElementById('swapForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const res = await apiPost('/skillswap/request', payload);
+      if (res && res.message) alert(res.message);
+    });
+    async function loadUsers() {
+      const users = await apiGet('/users');
+      document.getElementById('browseList').innerHTML = (users || []).map(u => `<li>#${u.id} • ${u.name} • ${u.role}</li>`).join('');
+    }
+    loadUsers();
+  </script>
+</body>
+</html>

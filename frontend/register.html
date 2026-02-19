@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register • SkillSwap</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">SkillSwap</div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="login.html">Login</a>
+      </nav>
+    </aside>
+    <main class="content">
+      <div class="card form-card">
+        <h2>Create Account</h2>
+        <form id="registerForm">
+          <div class="form-row"><label>Name</label><input name="name" required></div>
+          <div class="form-row"><label>Email</label><input type="email" name="email" required></div>
+          <div class="form-row"><label>Password</label><input type="password" name="password" required></div>
+          <div class="form-row">
+            <label>Role</label>
+            <select name="role" required>
+              <option value="student">Student</option>
+              <option value="alumni">Alumni</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Experience Level</label><input name="experience_level" placeholder="e.g., Junior, Senior"></div>
+          <div class="form-row"><label>Availability</label><input name="availability" placeholder="e.g., Weekends, Evenings"></div>
+          <button class="btn primary" type="submit">Register</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const res = await apiPost('/register', payload);
+      if (res && res.message === 'registered') {
+        window.location.href = 'login.html';
+      } else {
+        alert('Registration failed');
+      }
+    });
+  </script>
+</body>
+</html>
